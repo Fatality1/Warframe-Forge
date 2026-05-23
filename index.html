@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warframe Forge</title>
+
+    <link rel="icon" type="image/png" href="./assets/warf.png">
+
+    <meta property="og:image" content="./assets/warf.png">
+
+    <style>
+        :root {
+            --bg: #050b14;
+            --card: #111827;
+            --border: #1f2d40;
+            --accent: #00c8ff;
+            --text: #e2e8f0;
+            --gold: #ffd700;
+            --prime-bg: linear-gradient(135deg, #1e1b10, #0f0e0a);
+            --prime-border: #ffd700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        header {
+            padding: 35px;
+            text-align: center;
+            background: linear-gradient(135deg, #08111f, #13213d);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        header h1 {
+            font-size: 3rem;
+            color: white;
+            text-shadow: 0 0 15px var(--accent);
+            font-family: 'Orbitron', sans-serif; /* Changement de police */
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-top: 10px;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 25px 25px 10px 25px;
+            flex-wrap: wrap;
+        }
+
+        .navbar button {
+            background: linear-gradient(135deg, #00c8ff, #0066ff);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .navbar button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 200, 255, .5);
+        }
+
+        .search-bar-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 0 20px;
+        }
+
+        #searchInput {
+            width: 80%;
+            max-width: 600px;
+            padding: 12px 20px;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+            transition: .3s;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0, 200, 255, .2);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: .3s;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .card.is-prime {
+            background: var(--prime-bg);
+            border-color: var(--prime-border);
+        }
+
+        .card.is-prime:hover {
+            box-shadow: 0 0 20px rgba(255, 215, 0, .2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 200, 255, .2);
+        }
+
+        .card-img-container {
+            height: 340px;
+            background: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: .3s;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.03);
+        }
+
+        .card-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', sans-serif; /* Changement de police */
+        }
+
+        .card.is-prime .card-title {
+            color: var(--gold);
+        }
+
+        .card-info {
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            margin-top: 15px;
+            margin-bottom: 8px;
+            color: var(--accent);
+            text-transform: uppercase;
+            font-size: .9rem;
+            font-weight: bold;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .card.is-prime .section-title {
+            color: var(--gold);
+        }
+
+        .resources-list {
+            list-style: none;
+            background: rgba(0,0,0,.25);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .resources-list li {
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .resources-list li strong {
+            color: #fff;
+        }
+
+        .resources-list li::before {
+            content: "⬦ ";
+            color: var(--accent);
+        }
+
+        .card.is-prime .resources-list li::before {
+            content: "✦ ";
+            color: var(--gold);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+        }
+
+        .resource-box {
+            background: rgba(0,0,0,.25);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            transition: .3s;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .resource-box:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .resource-box img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .resource-box h4 {
+            color: white;
+            font-size: .8rem;
+        }
+
+        .loading,
+        .error {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            grid-column: 1/-1;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .loading {
+            color: var(--accent);
+        }
+
+        .error {
+            color: #ff4a4a;
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            color: #64748b;
+            font-family: 'Rajdhani', sans-serif; /* Changement de police */
+        }
+
+        .main-logo {
+            width: 160px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 15px rgba(0, 200, 255, 0.7));
+        }
+
+        /* Styles pour l'authentification */
+        .auth-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            text-align: center;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .auth-container h2 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .auth-container input[type="text"],
+        .auth-container input[type="password"] {
+            width: calc(100% - 24px);
+            padding: 12px 12px;
+            margin-bottom: 15px;
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            transition: .3s;
+        }
+
+        .auth-container input[type="text"]:focus,
+        .auth-container input[type="password"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0, 200, 255, .2);
+        }
+
+        .auth-container button {
+            background: linear-gradient(135deg, #00c8ff, #0066ff);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: .3s;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            width: 100%;
+        }
+
+        .auth-container button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 200, 255, .5);
+        }
+
+        .auth-toggle {
+            margin-top: 20px;
+            color: #94a3b8;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .auth-toggle:hover {
+            color: var(--accent);
+        }
+
+        .error-message {
+            color: #ff4a4a;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="auth-section">
+        <div class="auth-container">
+            <img src="./assets/warf.png" alt="Warframe Forge Logo" class="main-logo" style="width: 100px; margin-bottom: 10px;">
+            <h2>Bienvenue sur Warframe Forge</h2>
+            <div id="login-form">
+                <h3>Connexion</h3>
+                <input type="text" id="loginUsername" placeholder="Nom d'utilisateur">
+                <input type="password" id="loginPassword" placeholder="Mot de passe">
+                <button onclick="login()">Se connecter</button>
+                <p class="auth-toggle" onclick="showRegisterForm()">Pas encore inscrit ? Créez un compte.</p>
+                <div id="login-error" class="error-message"></div>
+            </div>
+            <div id="register-form" style="display: none;">
+                <h3>Inscription</h3>
+                <input type="text" id="registerUsername" placeholder="Nom d'utilisateur">
+                <input type="password" id="registerPassword" placeholder="Mot de passe">
+                <input type="password" id="confirmPassword" placeholder="Confirmer le mot de passe">
+                <button onclick="register()">S'inscrire</button>
+                <p class="auth-toggle" onclick="showLoginForm()">Déjà un compte ? Connectez-vous.</p>
+                <div id="register-error" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content" style="display: none;">
+        <header>
+            <img src="./assets/warf.png" alt="Warframe Forge Logo" class="main-logo">
+            <h1>WARFRAME FORGE</h1>
+            <p>Codex complet & Guide de fabrication</p>
+        </header>
+
+        <nav class="navbar">
+            <button onclick="loadWarframes(false)">Warframes Standard</button>
+            <button onclick="loadWarframes(true)">Warframes Prime</button>
+
+            <button onclick="loadWeapons(false)">Armes</button>
+            <button onclick="loadWeapons(true)">Armes Prime</button>
+
+            <button onclick="loadResources()">Ressources</button>
+            <button onclick="logout()">Déconnexion</button>
+        </nav>
+      <div id="user-display" style="text-align: center; color: var(--accent); margin-bottom: 10px; font-weight: bold;">
+       <!-- Le nom sera injecté ici -->
+    </div>
+        <div class="search-bar-container">
+            <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="Rechercher un objet...">
+        </div>
+
+        <div class="container">
+            <div class="grid" id="warframe-grid">
+                <div class="loading">Chargement...</div>
+            </div>
+        </div>
+
+        <footer>
+            © 2026 - Warframe Forge
+        </footer>
+    </div>
+
+    <script>
+        const fallbackImage = "https://cdn.cloudflare.steamstatic.com/steam/apps/230410/header.jpg";
+
+        // --- Gestion de Session (Simulée avec localStorage) ---
+        const SESSION_KEY = 'warframeForgeSession';
+
+        function getSession() {
+            const session = localStorage.getItem(SESSION_KEY);
+            return session ? JSON.parse(session) : null;
+        }
+
+        function setSession(user) {
+            const sessionData = { userId: user.id, username: user.username, timestamp: Date.now() };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        }
+
+        function clearSession() {
+            localStorage.removeItem(SESSION_KEY);
+        }
+
+       function checkAuth() {
+    const session = getSession();
+    const authSection = document.getElementById('auth-section');
+    const mainContent = document.getElementById('main-content');
+    // Nouvel élément pour le pseudo
+    const userDisplay = document.getElementById('user-display');
+
+    if (session) {
+        const thirtyMinutes = 30 * 60 * 1000;
+        if (Date.now() - session.timestamp > thirtyMinutes) {
+            clearSession();
+            authSection.style.display = 'block';
+            mainContent.style.display = 'none';
+            document.getElementById('login-error').textContent = 'Votre session a expiré.';
+        } else {
+            authSection.style.display = 'none';
+            mainContent.style.display = 'block';
+            
+            // --- AJOUT : Affichage du pseudo ---
+            if (userDisplay) {
+                userDisplay.textContent = `Bienvenue, Teno ${session.username}`;
+            }
+        }
+    } else {
+        authSection.style.display = 'block';
+        mainContent.style.display = 'none';
+    }
+}
+        function login() {
+            const usernameInput = document.getElementById('loginUsername');
+            const passwordInput = document.getElementById('loginPassword');
+            const errorDiv = document.getElementById('login-error');
+
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            // Simulation d'une base de données d'utilisateurs
+            const users = JSON.parse(localStorage.getItem('warframeForgeUsers') || '{}');
+
+            if (users[username] && users[username].password === password) {
+                setSession({ id: username, username: username }); // Utilisation du nom d'utilisateur comme ID pour la simplicité
+                errorDiv.textContent = '';
+                checkAuth(); // Mettre à jour l'affichage
+            } else {
+                errorDiv.textContent = 'Nom d\'utilisateur ou mot de passe incorrect.';
+            }
+        }
+
+        function register() {
+            const usernameInput = document.getElementById('registerUsername');
+            const passwordInput = document.getElementById('registerPassword');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const errorDiv = document.getElementById('register-error');
+
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Les mots de passe ne correspondent pas.';
+                return;
+            }
+
+            // Simulation d'une base de données d'utilisateurs
+            const users = JSON.parse(localStorage.getItem('warframeForgeUsers') || '{}');
+
+            if (users[username]) {
+                errorDiv.textContent = 'Ce nom d\'utilisateur est déjà pris.';
+                return;
+            }
+
+            // Enregistrement de l'utilisateur (stockage simple, pas sécurisé pour une vraie application)
+            users[username] = { password: password };
+            localStorage.setItem('warframeForgeUsers', JSON.stringify(users));
+
+            errorDiv.textContent = '';
+            alert('Inscription réussie ! Veuillez vous connecter.');
+            showLoginForm(); // Retourner au formulaire de connexion
+            usernameInput.value = '';
+            passwordInput.value = '';
+            confirmPasswordInput.value = '';
+        }
+
+        function logout() {
+            clearSession();
+            checkAuth(); // Mettre à jour l'affichage
+        }
+
+        function showRegisterForm() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form').style.display = 'block';
+            document.getElementById('login-error').textContent = ''; // Nettoyer les erreurs précédentes
+        }
+
+        function showLoginForm() {
+            document.getElementById('register-form').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('register-error').textContent = ''; // Nettoyer les erreurs précédentes
+        }
+
+        // ===============================
+        // RESSOURCES
+        // ===============================
+
+        const resourceImages = {
+            "Ferrite": "https://wiki.warframe.com/images/Ferrite.png",
+            "Morphics": "https://wiki.warframe.com/images/Morphics.png",
+            "Alloy Plate": "https://wiki.warframe.com/images/AlloyPlate.png",
+            "Polymer Bundle": "https://wiki.warframe.com/images/PolymerBundle.png",
+            "Fieldron Sample": "https://wiki.warframe.com/images/FieldronSample.png",
+            "Rubedo": "https://wiki.warframe.com/images/Rubedo.png",
+            "Neurodes": "https://wiki.warframe.com/images/Neurodes.png",
+            "Salvage": "https://wiki.warframe.com/images/Salvage.png",
+            "Gallium": "https://wiki.warframe.com/images/Gallium.png",
+            "Orokin Cell": "https://wiki.warframe.com/images/OrokinCell.png",
+            "Circuits": "https://wiki.warframe.com/images/Circuits.png",
+            "Hexenon": "./assets/Hexenon.png",
+            "Neural Sensors": "https://wiki.warframe.com/images/NeuralSensors.png",
+            "Nano Spores": "https://wiki.warframe.com/images/NanoSpores.png",
+            "Plastids": "https://wiki.warframe.com/images/Plastids.png",
+            "Argon Crystal": "https://wiki.warframe.com/images/ArgonCrystal.png",
+            "Control Module": "https://wiki.warframe.com/images/ControlModule.png",
+            "Cryotic": "https://wiki.warframe.com/images/Cryotic.png",
+            "Detonite Ampule": "https://wiki.warframe.com/images/DetoniteAmpule.png",
+            "Fieldron": "https://wiki.warframe.com/images/Fieldron.png",
+            "Forma": "https://wiki.warframe.com/images/Forma.png",
+            "Kuva": "https://wiki.warframe.com/images/Kuva.png",
+            "Mutagen Mass": "https://wiki.warframe.com/images/MutagenMass.png",
+            "Mutagen Sample": "https://wiki.warframe.com/images/MutagenSample.png",
+            "Necrathene": "https://wiki.warframe.com/images/Necrathene.png",
+            "Oxium": "https://wiki.warframe.com/images/Oxium.png",
+            "Pigment": "https://wiki.warframe.com/images/Pigment.png",
+            "Tellurium": "https://wiki.warframe.com/images/Tellurium.png",
+            "Thermal Sludge": "https://wiki.warframe.com/images/ThermalSludge.png",
+            "Titanium": "https://wiki.warframe.com/images/Titanium.png",
+            "Void Traces": "https://wiki.warframe.com/images/VoidTraces.png",
+            "Credits": "https://wiki.warframe.com/images/Credits.png",
+            "Endo": "https://wiki.warframe.com/images/Endo.png",
+            "Entrati Lanthorn": "https://wiki.warframe.com/images/EntratiLanthorn.png",
+            "Lua Thrax Plasm": "https://wiki.warframe.com/images/LuaThraxPlasm.png",
+            "Voidgel Orb": "https://wiki.warframe.com/images/VoidgelOrb.png"
+        };
+
+        // ===============================
+        // PLANÈTES RESSOURCES (COMPLET)
+        // ===============================
+        const planetResources = [
+            { planet: "Mercure", resources: ["Ferrite", "Morphics"] },
+            { planet: "Vénus", resources: ["Alloy Plate", "Polymer Bundle", "Fieldron Sample"] },
+            { planet: "Terre", resources: ["Ferrite", "Rubedo", "Neurodes"] },
+            { planet: "Mars", resources: ["Salvage", "Morphics", "Gallium"] },
+            { planet: "Cérès", resources: ["Orokin Cell", "Circuits"] },
+            { planet: "Jupiter", resources: ["Hexenon", "Neural Sensors"] },
+            { planet: "Saturne", resources: ["Nano Spores", "Orokin Cell", "Plastids"] },
+            { planet: "Uranus", resources: ["Polymer Bundle", "Gallium"] },
+            { planet: "Neptune", resources: ["Nano Spores", "Ferrite"] },
+            { planet: "Pluton", resources: ["Rubedo", "Morphics"] },
+            { planet: "Sedna", resources: ["Alloy Plate", "Rubedo"] },
+            { planet: "Eris", resources: ["Nano Spores", "Neurodes"] },
+            { planet: "Void", resources: ["Argon Crystal"] }
+        ];
+
+        // ===============================
+        // TEMPS DE FORGE
+        // ===============================
+
+        function formatBuildTime(seconds) {
+            if (!seconds || isNaN(seconds)) {
+                return "72h";
+            }
+            const hours = Math.floor(seconds / 3600);
+            return `${hours}h`;
+        }
+
+        // ===============================
+        // OBTENTION
+        // ===============================
+
+        function getObtainingLocation(item) {
+            if (item.name && item.name.includes("Prime")) {
+                return `S'obtient dans les <strong>Reliques du Néant</strong> via les Fissures Void.`;
+            }
+            if (item.location) {
+                return item.location;
+            }
+            if (item.drops && item.drops.length > 0) {
+                const drop = item.drops[0];
+                return drop.location || "Boss / Missions";
+            }
+            return "Marché / Boss de planète";
+        }
+
+        // ===============================
+        // CREATION DES CARTES
+        // ===============================
+
+        function createCard(item, isWeapon = false) {
+            const grid = document.getElementById("warframe-grid");
+            const isPrime = item.name && item.name.includes("Prime");
+            const image = item.imageName ? `https://cdn.warframestat.us/img/${item.imageName}` : fallbackImage;
+            const description = item.description || "Aucune description disponible.";
+            const buildTime = formatBuildTime(item.buildTime);
+            const location = getObtainingLocation(item);
+
+            let craftResources = "";
+            let componentLocations = "";
+
+            // ===============================
+            // COMPOSANTS
+            // ===============================
+
+            if (item.components && item.components.length > 0) {
+                craftResources = `
+                <div class="section-title">
+                    Composants requis
+                </div>
+                <div class="resource-grid">
+                ${item.components.map(component => {
+                    const componentImage = component.imageName ? `https://cdn.warframestat.us/img/${component.imageName}` : fallbackImage;
+                    let relics = "";
+                    if (component.relics && component.relics.length > 0) {
+                        relics = `
+                        <p style="
+                            color:#ffd700;
+                            font-size:12px;
+                            margin-top:5px;
+                        ">
+                            ${component.relics.join(", ")}
+                        </p>
+                        `;
+                    }
+                    return `
+                    <div class="resource-box">
+                        <img
+                            src="${componentImage}"
+                            alt="${component.name}"
+                            onerror="this.src='${fallbackImage}'"
+                        >
+                        <h4>${component.name}</h4>
+                        <p>x${component.itemCount || 1}</p>
+                        ${relics}
+                    </div>
+                    `;
+                }).join("")}
+                </div>
+                `;
+            }
+
+            // ===============================
+            // OÙ TROUVER LES COMPOSANTS
+            // ===============================
+
+            if (item.components && item.components.length > 0) {
+                componentLocations = `
+                <div class="section-title">
+                    Où trouver les composants
+                </div>
+                <ul class="resources-list">
+                ${item.components.map(component => {
+                    let source = "Missions / Marché";
+                    if (component.relics && component.relics.length > 0) {
+                        source = "Reliques : " + component.relics.join(", ");
+                    }
+                    return `
+                    <li>
+                        <strong>${component.name}</strong> :
+                        ${source}
+                    </li>
+                    `;
+                }).join("")}
+                </ul>
+                `;
+            }
+
+            const card = document.createElement("div");
+            card.className = `card ${isPrime ? "is-prime" : ""}`;
+            card.innerHTML = `
+            <div class="card-img-container">
+                <img
+                    class="card-img"
+                    src="${image}"
+                    alt="${item.name}"
+                    onerror="this.src='${fallbackImage}'"
+                >
+            </div>
+            <div class="card-content">
+                <h2 class="card-title">${item.name}</h2>
+                <p class="card-info">${description}</p>
+                <div class="section-title">Où la trouver</div>
+                <ul class="resources-list"><li>${location}</li></ul>
+                ${isWeapon ? `
+                <div class="section-title">Type</div>
+                <ul class="resources-list"><li>${item.type || "Inconnu"}</li></ul>
+                ` : ""}
+                <div class="section-title">Temps de forge</div>
+                <ul class="resources-list"><li>${buildTime}</li></ul>
+                ${craftResources}
+                ${componentLocations}
+            </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        // ===============================
+        // RESSOURCES
+        // ===============================
+
+        async function loadResources() {
+            const grid = document.getElementById("warframe-grid");
+            grid.innerHTML = `<div class="loading">Chargement...</div>`;
+            setTimeout(() => {
+                grid.innerHTML = "";
+                planetResources.forEach(planet => {
+                    const card = document.createElement("div");
+                    card.className = "card";
+                    card.innerHTML = `
+                    <div class="card-content">
+                        <h2 class="card-title">🪐 ${planet.planet}</h2>
+                        <div class="resource-grid">
+                        ${planet.resources.map(resource => `
+                            <div class="resource-box">
+                                <img src="${resourceImages[resource]}" alt="${resource}">
+                                <h4>${resource}</h4>
+                            </div>
+                        `).join("")}
+                        </div>
+                    </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }, 300);
+        }
+
+        // ===============================
+        // WARFRAMES
+        // ===============================
+
+        async function loadWarframes(wantPrime = false) {
+            const grid = document.getElementById("warframe-grid");
+            grid.innerHTML = `<div class="loading">Chargement...</div>`;
+            try {
+                const response = await fetch("https://api.warframestat.us/warframes");
+                const data = await response.json();
+                const warframes = data.filter(wf => {
+                    if (!wf.name || !wf.imageName) return false;
+                    const isPrime = wf.name.includes("Prime");
+                    return wantPrime ? isPrime : !isPrime;
+                });
+                grid.innerHTML = "";
+                warframes.forEach(wf => {
+                    createCard(wf);
+                });
+            } catch (err) {
+                grid.innerHTML = `<div class="error">Impossible de charger les Warframes.</div>`;
+            }
+        }
+
+        // ===============================
+        // ARMES
+        // ===============================
+
+        async function loadWeapons(wantPrime = false) {
+            const grid = document.getElementById("warframe-grid");
+            grid.innerHTML = `<div class="loading">Chargement...</div>`;
+            try {
+                const response = await fetch("https://api.warframestat.us/weapons");
+                const data = await response.json();
+                const weapons = data.filter(w => {
+                    if (!w.name || !w.imageName) return false;
+                    const isPrime = w.name.includes("Prime");
+                    return wantPrime ? isPrime : !isPrime;
+                });
+                grid.innerHTML = "";
+                weapons.slice(0, 80).forEach(w => { // Limiter pour la performance
+                    createCard(w, true);
+                });
+            } catch (err) {
+                grid.innerHTML = `<div class="error">Impossible de charger les armes.</div>`;
+            }
+        }
+
+        // ===============================
+        // FILTRAGE PAR RECHERCHE
+        // ===============================
+
+        function filterItems() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+            const cards = document.getElementsByClassName('card');
+
+            for (let i = 0; i < cards.length; i++) {
+                const card = cards[i];
+                const title = card.getElementsByClassName('card-title')[0];
+                if (title) {
+                    const textValue = title.textContent || title.innerText;
+                    if (textValue.toUpperCase().indexOf(filter) > -1) {
+                        card.style.display = "";
+                    } else {
+                        card.style.display = "none";
+                    }
+                }
+            }
+        }
+
+        // ===============================
+        // LOAD PAR DEFAUT
+        // ===============================
+
+        window.onload = () => {
+            checkAuth(); // Vérifier l'authentification au chargement
+            // Si l'utilisateur est déjà connecté, charger les warframes par défaut
+            if (getSession()) {
+                loadWarframes(false);
+            }
+        };
+    </script>
+
+</body>
+</html>
